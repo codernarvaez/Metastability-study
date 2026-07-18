@@ -18,8 +18,11 @@ TRIGGER_DUR="${TRIGGER_DUR:--1}"
 EXP_DUR="${EXP_DUR:-1200}"
 AUTO_DETECT="${AUTO_DETECT:-0}"
 MAX_HEAP="${MAX_HEAP:-256m}"
+MAPEK="${MAPEK:-1}"
 
-echo "==> Parámetros: RPS=${RPS} TRIGGER=${TRIGGER_DUR} DUR=${EXP_DUR}s HEAP=${MAX_HEAP}"
+echo "==> Parámetros: RPS=${RPS} TRIGGER=${TRIGGER_DUR} DUR=${EXP_DUR}s HEAP=${MAX_HEAP} MAPEK=${MAPEK}"
+
+rm -f job.csv gc.csv gc.log mapek.csv exp_record.csv
 
 java \
   -XX:MaxHeapSize="${MAX_HEAP}" \
@@ -29,7 +32,7 @@ java \
   -XX:+PrintGCTimeStamps \
   -XX:+PrintGCApplicationStoppedTime \
   -Xloggc:gc.log \
-  GCMetastability "${RPS}" "${TRIGGER_DUR}" "${EXP_DUR}" "${AUTO_DETECT}" \
+  GCMetastability "${RPS}" "${TRIGGER_DUR}" "${EXP_DUR}" "${AUTO_DETECT}" "${MAPEK}" \
   > experiment.log 2>&1 &
 
 JAVA_PID=$!
@@ -78,6 +81,7 @@ kill "${JSTAT_PID}" "${TAIL_PID}" 2>/dev/null || true
 sleep 1
 
 cp -v job.csv gc.csv gc.log experiment.log /results/ 2>/dev/null || true
+[ -f mapek.csv ] && cp -v mapek.csv /results/ || true
 [ -f exp_record.csv ] && cp -v exp_record.csv /results/ || true
 
 echo "==> Resultados en /results:"

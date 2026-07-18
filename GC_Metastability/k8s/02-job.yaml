@@ -38,6 +38,8 @@ spec:
               value: "0"
             - name: MAX_HEAP
               value: "256m"
+            - name: MAPEK
+              value: "1"              # 1=MAPE-K on, 0=baseline pool fijo
           resources:
             # Equivalente a: docker create -m=1g
             requests:

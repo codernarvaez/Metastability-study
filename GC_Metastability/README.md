@@ -1,12 +1,13 @@
 # Summary
-This directory contains an example program to demonstrate metastable failures due to Garbage Collection (GC). The mechanism is load-spike -> high queue length -> high GC behavior -> slowdown to requests processing -> high queue length. Please refer to Section 5.1 in the paper for more details.
+This directory contains an example program to demonstrate metastable failures due to Garbage Collection (GC). The mechanism is load-spike → high queue length → high GC behavior → slowdown to requests processing → high queue length. Please refer to Section 5.1 in the paper for more details.
+
+The simulator includes an optional **MAPE-K autonomic controller** (admission control + elastic thread pool). Model details: [`docs/MAPE-K_GC_Metastability.md`](docs/MAPE-K_GC_Metastability.md).
 
 ## Dependencies
 ```bash
 sudo apt-get install docker.io
-sudo apt-get install python3-pip
-pip3 install pandas
-pip3 install matplotlib
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 ```
 
 ## Reference system set up
@@ -17,13 +18,25 @@ pip3 install matplotlib
 
 ```bash
 sudo docker build -t exp .
-./run.sh 220 -1 1200 0 256m
+# MAPE-K enabled (default 6th arg = 1)
+./run.sh 220 -1 1200 0 256m 1
+# Baseline without controller
+./run.sh 220 -1 1200 0 256m 0
+
+source .venv/bin/activate
 ./analyze.py job.csv gc.csv
 ./plot.py
 ```
 
-The output plot is ./measurement_plots.png
+Java CLI:
+
+```text
+GCMetastability <rps> <trigger_ms> <exp_dur_s> <auto_detect> [mapek_enable]
+```
+
+Outputs: `job.csv` (includes `rejected`), `gc.csv` / `gc.log`, `mapek.csv` (controller trace), `measurement_plots.png`.
+
+Kubernetes manifests: [`k8s/`](k8s/).
 
 # Example Results
 ![plot](./example_result/GC_Metastability_Example.png)
-
