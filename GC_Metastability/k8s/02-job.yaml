@@ -1,0 +1,69 @@
+# Job: un Pod de un solo uso que corre el experimento y termina.
+# Equivalente a: docker create/start/exec + java + jstat
+#
+# Parámetros vía env (mismo orden que run.sh):
+#   RPS, TRIGGER_DUR, EXP_DUR, AUTO_DETECT, MAX_HEAP
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gc-experiment
+  namespace: gc-metastability
+  labels:
+    app: gc-metastability
+spec:
+  backoffLimit: 0          # no reintentar si falla (queremos ver el fallo)
+  ttlSecondsAfterFinished: 86400  # limpia el Job tras 24h
+  template:
+    metadata:
+      labels:
+        app: gc-metastability
+        role: experiment
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: gc-runner
+          # Imagen pública con JDK 8 (misma familia que el Dockerfile original)
+          image: eclipse-temurin:8-jdk
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/bash", "/scripts/entrypoint.sh"]
+          env:
+            # === Demo K8s (más corto). Paper original: 220 -1 1200 0 256m ===
+            - name: RPS
+              value: "100"
+            - name: TRIGGER_DUR
+              value: "-1"          # -1 = load-spike (modo del paper)
+            - name: EXP_DUR
+              value: "60"          # demo. Paper: "1200"
+            - name: AUTO_DETECT
+              value: "0"
+            - name: MAX_HEAP
+              value: "256m"
+          resources:
+            # Equivalente a: docker create -m=1g
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "2"
+          volumeMounts:
+            - name: source
+              mountPath: /gc_artifacts
+            - name: scripts
+              mountPath: /scripts
+            - name: results
+              mountPath: /results
+      volumes:
+        # Código Java (equivale a: docker cp GCMetastability.java ...)
+        - name: source
+          configMap:
+            name: gc-source
+        # Script de arranque
+        - name: scripts
+          configMap:
+            name: gc-entrypoint
+            defaultMode: 0755
+        # Resultados persistentes (equivale a: docker cp ... job.csv .)
+        - name: results
+          persistentVolumeClaim:
+            claimName: gc-results

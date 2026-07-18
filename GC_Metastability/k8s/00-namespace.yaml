@@ -1,0 +1,8 @@
+# Namespace: aísla todos los recursos del experimento
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gc-metastability
+  labels:
+    app: gc-metastability
+    paper: osdi22

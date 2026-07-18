@@ -1,0 +1,16 @@
+# PersistentVolumeClaim: disco donde el pod escribe job.csv, gc.csv, gc.log
+# Equivalente a: docker cp container:/gc_artifacts/*.csv .
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gc-results
+  namespace: gc-metastability
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  # En minikube/kind suele bastar el StorageClass por defecto.
+  # Si tu cluster exige uno explícito, descomenta:
+  # storageClassName: standard

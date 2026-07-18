@@ -278,6 +278,9 @@ public class GCMetastability{
 	    ioe.printStackTrace(System.out);
 	    System.exit(0);
 	}
+	// Necesario en contenedores/pods: el pool deja hilos no-daemon vivos
+	// y la JVM no termina sola tras main().
+	System.exit(0);
     }
 }
 

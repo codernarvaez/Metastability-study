@@ -127,3 +127,13 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# GC_Metastability experiment outputs (Docker run.sh / K8s Job)
+GC_Metastability/k8s-results/
+GC_Metastability/k8s-results-*/
+GC_Metastability/job.csv
+GC_Metastability/gc.csv
+GC_Metastability/measurement.csv
+GC_Metastability/measurement_plots.png
+GC_Metastability/exp_record.csv
+# *.log already ignores gc.log / experiment.log
