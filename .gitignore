@@ -131,6 +131,7 @@ dmypy.json
 # GC_Metastability experiment outputs (Docker run.sh / K8s Job)
 GC_Metastability/k8s-results/
 GC_Metastability/k8s-results-*/
+GC_Metastability/analysis-*/
 GC_Metastability/job.csv
 GC_Metastability/gc.csv
 GC_Metastability/mapek.csv
