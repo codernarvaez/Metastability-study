@@ -55,7 +55,8 @@ TAIL_PID=$!
 
 # GCMetastability llama System.exit(0) al terminar → la JVM sí sale sola.
 # Polling en bash (la imagen no trae GNU timeout).
-MAX_WAIT=$(( EXP_DUR + 900 ))
+# Paper-like (1200s) + backlog/GC puede superar mucho la duración nominal
+MAX_WAIT=$(( EXP_DUR + 3600 ))
 ELAPSED=0
 JAVA_EXIT=0
 while kill -0 "${JAVA_PID}" 2>/dev/null; do

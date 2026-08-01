@@ -32,8 +32,8 @@ kubectl apply -f "${SCRIPT_DIR}/01-pvc.yaml"
 echo "==> [5/5] Job del experimento (MAPEK=${MAPEK} RPS=${RPS} EXP_DUR=${EXP_DUR})"
 kubectl -n "${NS}" delete job gc-experiment --ignore-not-found
 # Parchea env del Job sin editar el YAML en disco de forma permanente
-sed -e "s/value: \"100\"  *# demo.*/value: \"${RPS}\"/" \
-    -e "s/value: \"60\"  *# demo.*/value: \"${EXP_DUR}\"/" \
+sed -e "s/value: \"[0-9][0-9]*\"  *# demo. Paper: \"220\"/value: \"${RPS}\"         # demo. Paper: \"220\"/" \
+    -e "s/value: \"[0-9][0-9]*\"  *# demo. Paper: \"1200\"/value: \"${EXP_DUR}\"          # demo. Paper: \"1200\"/" \
     -e "s/value: \"[01]\"  *# 1=MAPE-K.*/value: \"${MAPEK}\"              # 1=MAPE-K on, 0=baseline pool fijo/" \
     "${SCRIPT_DIR}/02-job.yaml" | kubectl apply -f -
 

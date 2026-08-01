@@ -29,7 +29,7 @@ spec:
           env:
             # === Demo K8s (más corto). Paper original: 220 -1 1200 0 256m ===
             - name: RPS
-              value: "100"
+              value: "100"         # demo. Paper: "220"
             - name: TRIGGER_DUR
               value: "-1"          # -1 = load-spike (modo del paper)
             - name: EXP_DUR
